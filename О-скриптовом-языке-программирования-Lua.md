@@ -65,13 +65,15 @@
  
 **getObject("Object")** – получит ранее сохраненное значение объекта Object. Если такой объект не был сохранен, вернется пустая строка. При попытке работать с пустой строкой как с числом, оно примет значение nil – не определено. Для того, чтобы было удобнее работать с числовыми значениями, и не проверять на nil, можно эту функцию вызвать с дополнительным параметром "NUMERIC", в этом случае, если объект еще был не инициализирован, вернется 0.  
 Пример работы с setObject/getObject:  
-`n = 156`  
-`setObject("MyObject", n)`  
-`print (n)`  
-`n = n + 5`  
-`print (n)`  
-`n = getObject("MyObject")`  
-`print (n)`  
+```lua
+n = 156
+setObject("MyObject", n)
+print (n)
+n = n + 5
+print (n)
+n = getObject("MyObject")
+print (n)
+```
  
 Если запустить этот скрипт, он в мониторе порта Arduino выведет  
 156  
@@ -82,54 +84,57 @@
 http_request("http://test.com:80/post?foo1=bar1", "POST", "Content-Type: text/text; charset=utf-8\r\n", "body")  
  
 Пример скрипта, который отправит в чат Telegram температуру куба:  
-`local char_to_hex = function(c)`  
-`  return string.format("%%%02X", string.byte(c))`  
-`end`  
+```lua
+local char_to_hex = function(c)
+  return string.format("%%%02X", string.byte(c))
+end
  
-`local function urlencode(url)`  
-`  if url == nil then`  
-`    return`  
-`  end`  
-`  url = url:gsub("\n", "\r\n")`  
-`  url = url:gsub("([^%w ])", char_to_hex)`  
-`  url = url:gsub(" ", "+")`  
-`  return url`  
-`end`  
+local function urlencode(url)
+  if url == nil then
+    return
+  end
+  url = url:gsub("\n", "\r\n")
+  url = url:gsub("([^%w ])", char_to_hex)
+  url = url:gsub(" ", "+")
+  return url
+end
  
-`local hex_to_char = function(x)`  
-`  return string.char(tonumber(x, 16))`  
-`end`  
+local hex_to_char = function(x)
+  return string.char(tonumber(x, 16))
+end
  
-`function SendTelegram(text)`  
-  `local token = "5177...:AAG0b...."  --`  
-  `local chat_id = "38806....."`  
-  `http_request("http://212.237.16.93/bot" .. token .. "/sendMessage?chat_id=" .. chat_id .. "&text=" .. urlencode(text))`  
-`end `  
+function SendTelegram(text)
+  local token = "5177...:AAG0b...."  --
+  local chat_id = "38806....."
+  http_request("http://212.237.16.93/bot" .. token .. "/sendMessage?chat_id=" .. chat_id .. "&text=" .. urlencode(text))
+end
  
-`local text = "Текущая температура куба = ".. getNumVariable("TankTemp")`  
+local text = "Текущая температура куба = ".. getNumVariable("TankTemp")
  
-`SendTelegram(text)`  
+SendTelegram(text)
+```
  
  
 Пример скрипта, который получает значение от аналогового датчика уровня и управляем насосом воды (например, для перекачки браги в куб):
+```lua
+start_pump = getObject("start_pump", "NUMERIC") + 0 --получаем из ранее сохраненного объекта числовое значение и преобразуем в число
  
-`start_pump = getObject("start_pump", "NUMERIC") + 0 --получаем из ранее сохраненного объекта числовое значение и преобразуем в число`  
+sensor = analogRead() --читаем аналоговое значение пина 34 (зарезервирован для lua)
+--sensor = 1500
  
-`sensor = analogRead() --читаем аналоговое значение пина 34 (зарезервирован для lua)`  
-`--sensor = 1500`  
- 
-`if sensor >= 1000 and sensor <= 2000 and start_pump == 0 then`  
-   `setObject("start_pump", 1) --сохраняем значение в объекте в памяти Самовара, чтобы его можно было использовать в следующем цикле запуска скрипта`  
-   `digitalWrite(4,1) --устанавливаем на 4 ноге высокий уровень`  
-   `print("Start pump") --[=[пишем в com-port. Так-же можно использовать команду sendMsg("Msg", Level). Если Level = -1, сообщение будет выведено в com-port и в консоль браузера, удобно для отладки. Если Level 0,1,2 - сообщение отрпавляетя в консоль и в блинк]=]`  
-   `--sendMsg("Start pump",-1)                    `  
-`elseif sensor == 0 then`  
-   `setObject("start_pump", 0) --сохраняем значение в объекте в памяти Самовара, чтобы его можно было использовать в следующем цикле запуска скрипта`  
-   `if (start_pump == 1) then`  
-     `digitalWrite(4,0) --устанавливаем на 4 ноге низкий уровень`  
-     `print("Finish pump")`  
-   `end`  
-`end`  
+if sensor >= 1000 and sensor <= 2000 and start_pump == 0 then
+   setObject("start_pump", 1) --сохраняем значение в объекте в памяти Самовара, чтобы его можно было использовать в следующем цикле запуска скрипта
+   digitalWrite(4,1) --устанавливаем на 4 ноге высокий уровень
+   print("Start pump") --[=[пишем в com-port. Так-же можно использовать команду sendMsg("Msg", Level). Если Level = -1, сообщение будет выведено в com-port и в консоль браузера, удобно для отладки. Если Level 0,1,2 - сообщение отрпавляетя в консоль и в блинк]=]
+   --sendMsg("Start pump",-1)
+elseif sensor == 0 then
+   setObject("start_pump", 0) --сохраняем значение в объекте в памяти Самовара, чтобы его можно было использовать в следующем цикле запуска скрипта
+   if (start_pump == 1) then
+     digitalWrite(4,0) --устанавливаем на 4 ноге низкий уровень
+     print("Finish pump")
+   end
+end
+```
  
 Список внутренних переменных, которые по умолчанию доступны в скрипте:  
  
@@ -182,5 +187,7 @@ wp_count
 loop_lua_fl – значения 0 или 1. Если 0 – не выполнять ежесекундный цикл скриптов, 1 – выполнять.  
 show_lua_script – значения 0 или 1. Если 0 – не показывать выполняемый скрипт в консоли и мониторе порта, 1 – показывать. Можно использоваться при отладке. Так же покажет значения всех переменных, установленных для этого скрипта.  
 Например, если в скрипте init.lua вызвать эти две функции, то ежесекундно будет запускаться два скрипта (script.lua и определяемый текущим режимом Самовара), и каждый скрипт будет выводиться в монитор порта и консоль браузера  
-`setNumVariable("loop_lua_fl",1)  `  
-`setNumVariable("show_lua_script",1)  `  
+```lua
+setNumVariable("loop_lua_fl",1)
+setNumVariable("show_lua_script",1)
+```
